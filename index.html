@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Weather App</title>
+  <style>
+    
+    body {
+        font-family: Arial, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-top: 50px;
+       
+    }
+    #weatherResult {
+        margin-top: 20px;
+        padding: 15px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        text-align: center;
+        min-height: 100px; 
+    }
+    input, button {
+        padding: 10px;
+        margin-right: 5px;
+
+    }
+    button {
+        cursor: pointer;
+        background-color: #007BFF;
+    }
+  </style>
+</head>
+<body>
+  <h1>Simple Weather App</h1>
+
+  <input type="text" id="cityInput" placeholder="Enter city name" />
+  <button id="getWeatherButton">Get Weather</button>
+  <div id="weatherResult"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
+const API_KEY = 'ddb727527990e022acf03e0e9b2a63df';
+const BASE_URL = 'https://api.openweathermap.org/data/2.5/weather';
+
+const input = document.getElementById('cityInput');
+const button = document.getElementById('getWeatherButton');
+const resultDiv = document.getElementById('weatherResult');
+
+async function fetchWeather(city) {
+  try {
+    const url = `${BASE_URL}?q=${encodeURIComponent(city)}&appid=${API_KEY}&units=metric`;
+    const response = await fetch(url);
+    
+    if (!response.ok) {
+      throw new Error(`Could not get weather data: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    
+    const temperature = data.main.temp;
+    const description = data.weather[0].description;
+    const iconCode = data.weather[0].icon;
+    const iconUrl = `http://openweathermap.org/img/wn/${iconCode}@2x.png`;
+
+    resultDiv.innerHTML = `
+      <h2>Weather in ${data.name}</h2>
+      <p>Temperature: ${temperature.toFixed(1)} °C</p>
+      <p>Condition: ${description.charAt(0).toUpperCase() + description.slice(1)}</p>
+      <img src="${iconUrl}" alt="${description} icon" />
+    `;
+  } catch (error) {
+    console.error("Fetch Error:", error);
+    if (error.message.includes('404')) {
+        resultDiv.innerHTML = '<p style="color:red;">City not found. Please check the spelling.</p>';
+    } else {
+        resultDiv.innerHTML = `<p style="color:red;">Error: ${error.message}</p>`;
+    }
+  }
+}
+
+button.addEventListener('click', () => {
+  const city = input.value.trim();
+  if (city) {
+    resultDiv.innerHTML = '<p>cooking...</p>';
+    fetchWeather(city);
+  } else {
+    resultDiv.innerHTML = '<p style="color:red;">Please enter a city name</p>';
+  }
+});
+
